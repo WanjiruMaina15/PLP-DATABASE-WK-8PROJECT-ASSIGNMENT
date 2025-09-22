@@ -1,0 +1,120 @@
+-- -- MEDICAL REPRESENTATIVES DATABASE--
+-- -- TABLES NEEDED DRUGS MARKETED, MEDICAL REPRESENTATIVES, TERRITORY, DOCTORS, PHARMACIES, PROMOTIONAL MATERIALS, VISITS (DOCTORS & MR), ORDERS (PHARMACY → DRUGS), PRESCRIPTIONS (DOCTOR → DRUG), EXPENSES & ALLOWANCES --
+CREATE DATABASE medRepsDb;
+USE medRepsDb;
+
+-- Drugs Marketed
+CREATE TABLE drugMarketed(
+    drugMarketedId INT AUTO_INCREMENT PRIMARY KEY,
+    drugName VARCHAR(50) NOT NULL,
+    drugMolecule VARCHAR(50),
+    drugPrice DECIMAL(10,2) NOT NULL,
+    companyName VARCHAR(50)
+);
+
+-- Medical Representatives
+CREATE TABLE medicalRepresentative (
+    mr_id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(80) NOT NULL,
+    last_name VARCHAR(80) NOT NULL,
+    email VARCHAR(255) UNIQUE,
+    phone VARCHAR(30),
+    region VARCHAR(100),
+    hire_date DATE,
+    division VARCHAR(50) NOT NULL,
+    supervisorName VARCHAR(100) NOT NULL
+);
+
+-- Territory
+CREATE TABLE territory (
+    territory_id INT AUTO_INCREMENT PRIMARY KEY,
+    territoryName VARCHAR(100) NOT NULL,
+    mr_id INT,
+    FOREIGN KEY (mr_id) REFERENCES medicalRepresentative(mr_id)
+);
+
+-- Doctors
+CREATE TABLE doctors (
+    drs_id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    speciality VARCHAR(100) NOT NULL,
+    territory_id INT,
+    FOREIGN KEY (territory_id) REFERENCES territory(territory_id)
+);
+
+-- Pharmacies
+CREATE TABLE pharmacy (
+    pharmacyId INT AUTO_INCREMENT PRIMARY KEY,
+    pharmacyName VARCHAR(100) NOT NULL,
+    territory_id INT,
+    FOREIGN KEY (territory_id) REFERENCES territory(territory_id)
+);
+
+-- Promotional Materials
+CREATE TABLE promotionalMaterial (
+    materialId INT AUTO_INCREMENT PRIMARY KEY,
+    materialName VARCHAR(100) NOT NULL,
+    cost DECIMAL(10,2),
+    mr_id INT,
+    FOREIGN KEY (mr_id) REFERENCES medicalRepresentative(mr_id)
+);
+
+-- Visits (Doctors & MR)
+CREATE TABLE visits (
+    visitId INT AUTO_INCREMENT PRIMARY KEY,
+    visit_date DATE NOT NULL,
+    mr_id INT NOT NULL,
+    drs_id INT NOT NULL,
+    notes TEXT,
+    FOREIGN KEY (mr_id) REFERENCES medicalRepresentative(mr_id),
+    FOREIGN KEY (drs_id) REFERENCES doctors(drs_id)
+);
+
+-- Orders (Pharmacy → Drugs)
+CREATE TABLE orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    pharmacyId INT NOT NULL,
+    drugMarketedId INT NOT NULL,
+    order_date DATE NOT NULL,
+    quantity INT NOT NULL,
+    FOREIGN KEY (pharmacyId) REFERENCES pharmacy(pharmacyId),
+    FOREIGN KEY (drugMarketedId) REFERENCES drugMarketed(drugMarketedId)
+);
+
+-- Prescriptions (Doctor → Drug)
+CREATE TABLE prescription (
+    prescriptionId INT AUTO_INCREMENT PRIMARY KEY,
+    drs_id INT NOT NULL,
+    drugMarketedId INT NOT NULL,
+    patientName VARCHAR(100),
+    prescription_date DATE NOT NULL,
+    FOREIGN KEY (drs_id) REFERENCES doctors(drs_id),
+    FOREIGN KEY (drugMarketedId) REFERENCES drugMarketed(drugMarketedId)
+);
+
+-- Expenses & Allowances
+CREATE TABLE expensesAllowances (
+    expenseId INT AUTO_INCREMENT PRIMARY KEY,
+    mr_id INT NOT NULL,
+    expenseType VARCHAR(100) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    expense_date DATE NOT NULL,
+    FOREIGN KEY (mr_id) REFERENCES medicalRepresentative(mr_id)
+);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
